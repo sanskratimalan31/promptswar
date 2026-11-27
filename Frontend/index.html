@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PII Shield — Client-Side Data Sanitization Workbench</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>PII Shield</h1>
+          <p class="subtitle">Zero-Trust Client-Side Data Sanitization Workbench</p>
+        </div>
+        <span class="privacy-badge" title="All regex parsing, Luhn checksums, and redactions run locally in browser memory. Zero external requests.">
+          <span class="pulse-dot"></span>
+          100% Client-Side • No Server Upload
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sample-group">
+          <button id="btnLoadSample" class="btn btn-primary" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Load Sample Noisy Text
+          </button>
+          <select id="samplePresetSelect" class="select-compact" aria-label="Choose sample dataset">
+            <option value="incident_log">Support Log (.txt)</option>
+            <option value="clinical_note">Clinical Note (.txt)</option>
+            <option value="customer_csv">Customer Export (.csv)</option>
+          </select>
+        </div>
+
+        <label class="btn btn-secondary file-upload-btn" for="fileInput">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload .txt / .csv
+          <input id="fileInput" type="file" accept=".txt,.csv,text/plain,text/csv" hidden />
+        </label>
+
+        <button id="btnClear" class="btn btn-ghost" type="button">Clear</button>
+
+        <button id="btnThemeToggle" class="btn btn-icon" type="button" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Configuration & Mode Bar -->
+    <section class="controls-panel" aria-label="Redaction Controls">
+      <div class="control-block">
+        <div class="control-label">Redaction Mode</div>
+        <div class="mode-selector" role="radiogroup" aria-label="Redaction Mode">
+          <button type="button" class="mode-btn active" data-mode="full" aria-pressed="true">
+            <span class="mode-title">Full Mask</span>
+            <span class="mode-example">[REDACTED]</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="partial" aria-pressed="false">
+            <span class="mode-title">Partial Mask</span>
+            <span class="mode-example">XXXX-XXXX-1234</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="pseudonym" aria-pressed="false">
+            <span class="mode-title">Consistent Pseudonym</span>
+            <span class="mode-example">USER_01, CARD_01</span>
+          </button>
+        </div>
+        <label id="typedFullMaskOption" class="inline-checkbox">
+          <input type="checkbox" id="chkTypedFullMask" />
+          <span>Include entity tag in Full Mask (e.g. <code>[REDACTED:EMAIL]</code>)</span>
+        </label>
+      </div>
+
+      <div class="control-block">
+        <div class="control-label-row">
+          <span class="control-label">Entity Detectors</span>
+          <span id="luhnGuardBadge" class="luhn-badge" title="13-19 digit sequences failing the Luhn checksum are automatically ignored">
+            Luhn Guard: 0 false positives blocked
+          </span>
+        </div>
+        <div class="category-filters" id="categoryFilters">
+          <label class="filter-chip chip-email">
+            <input type="checkbox" data-type="EMAIL" checked />
+            <span>Email</span>
+            <span class="chip-count" data-count="EMAIL">0</span>
+          </label>
+          <label class="filter-chip chip-phone">
+            <input type="checkbox" data-type="PHONE" checked />
+            <span>Phone</span>
+            <span class="chip-count" data-count="PHONE">0</span>
+          </label>
+          <label class="filter-chip chip-ip">
+            <input type="checkbox" data-type="IP_ADDRESS" checked />
+            <span>IP Address</span>
+            <span class="chip-count" data-count="IP_ADDRESS">0</span>
+          </label>
+          <label class="filter-chip chip-pan">
+            <input type="checkbox" data-type="PAN" checked />
+            <span>Indian PAN</span>
+            <span class="chip-count" data-count="PAN">0</span>
+          </label>
+          <label class="filter-chip chip-aadhaar">
+            <input type="checkbox" data-type="AADHAAR" checked />
+            <span>Aadhaar</span>
+            <span class="chip-count" data-count="AADHAAR">0</span>
+          </label>
+          <label class="filter-chip chip-card">
+            <input type="checkbox" data-type="CREDIT_CARD" checked />
+            <span>Credit Card (Luhn)</span>
+            <span class="chip-count" data-count="CREDIT_CARD">0</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Metrics Bar -->
+    <section class="stats-bar" aria-label="Detection Summary">
+      <div class="stat-card stat-total">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-name">Total PII Detected</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statUnique">0</span>
+        <span class="stat-name">Unique Entities</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLuhnValid">0</span>
+        <span class="stat-name">Luhn Valid Cards</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLuhnRejected">0</span>
+        <span class="stat-name">Non-Luhn Ignored</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLines">0</span>
+        <span class="stat-name">Lines Scanned</span>
+      </div>
+      <div class="export-actions">
+        <button id="btnCopyOutput" class="btn btn-secondary" type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Sanitized
+        </button>
+        <button id="btnDownloadSanitized" class="btn btn-accent" type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Sanitized File
+        </button>
+      </div>
+    </section>
+
+    <!-- Raw Text Input & Dropzone -->
+    <section class="input-section" id="dropZone">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2>Raw Input Text</h2>
+          <span id="fileMetaBadge" class="file-badge">Manual Paste</span>
+        </div>
+        <div class="panel-meta">
+          <span class="drop-hint">Paste logs, resumes, clinical notes, or drag &amp; drop a <code>.txt</code> / <code>.csv</code> file here</span>
+          <button id="btnToggleInput" class="btn btn-xs btn-ghost" type="button">Collapse Editor</button>
+        </div>
+      </div>
+      <div id="inputEditorWrapper" class="input-editor-wrapper">
+        <textarea
+          id="rawInput"
+          spellcheck="false"
+          placeholder="Paste raw text containing emails, phone numbers, IP addresses, PAN, Aadhaar, or credit card numbers — or click 'Load Sample Noisy Text' above..."
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Diff View -->
+    <section class="diff-section" aria-label="Side-by-Side Diff View">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2>Live Side-by-Side Diff View</h2>
+          <span class="legend-inline">
+            <span class="legend-pill chip-email">Email</span>
+            <span class="legend-pill chip-phone">Phone</span>
+            <span class="legend-pill chip-ip">IP</span>
+            <span class="legend-pill chip-pan">PAN</span>
+            <span class="legend-pill chip-aadhaar">Aadhaar</span>
+            <span class="legend-pill chip-card">Card</span>
+          </span>
+        </div>
+        <div class="panel-meta">
+          <label class="inline-checkbox">
+            <input type="checkbox" id="chkSyncScroll" checked />
+            <span>Sync Scroll</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-pane">
+          <div class="diff-pane-header">
+            <span>Original (Highlighted Detections)</span>
+            <span id="origCharCount" class="muted-text">0 chars</span>
+          </div>
+          <div id="diffOriginal" class="diff-body" tabindex="0">
+            <div class="empty-state">No text loaded yet. Click <strong>Load Sample Noisy Text</strong> or paste content above.</div>
+          </div>
+        </div>
+
+        <div class="diff-pane">
+          <div class="diff-pane-header">
+            <span>Sanitized Output (<span id="activeModeLabel">Full Mask</span>)</span>
+            <span id="sanitizedCharCount" class="muted-text">0 chars</span>
+          </div>
+          <div id="diffSanitized" class="diff-body" tabindex="0">
+            <div class="empty-state">Sanitized output will appear here in real time.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audit, Pseudonym Map, CSV Preview & Prompt Log Tabs -->
+    <section class="inspector-section" aria-label="Audit and Logs">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" role="tab" data-tab="audit" aria-selected="true">
+          Entity Audit Log <span id="tabAuditCount" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="pseudonyms" aria-selected="false">
+          Pseudonym Map <span id="tabPseudoCount" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="luhn" aria-selected="false">
+          Luhn Rejected <span id="tabLuhnCount" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="csv" aria-selected="false">
+          CSV Table View
+        </button>
+        <button class="tab-btn" role="tab" data-tab="promptlog" aria-selected="false">
+          Prompt &amp; Design Log
+        </button>
+      </div>
+
+      <div class="tab-panels">
+        <!-- Tab 1: Audit Table -->
+        <div id="panel-audit" class="tab-panel active">
+          <div class="table-toolbar">
+            <span class="muted-text">Every detected entity with offset, classification, validation check, and redaction result.</span>
+            <button id="btnDownloadAuditJson" class="btn btn-xs btn-secondary" type="button" disabled>Export Audit JSON</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Line</th>
+                  <th>Category</th>
+                  <th>Original Value</th>
+                  <th>Validation</th>
+                  <th>Sanitized Output</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody">
+                <tr><td colspan="6" class="empty-cell">No PII entities detected yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Pseudonym Map -->
+        <div id="panel-pseudonyms" class="tab-panel">
+          <div class="table-toolbar">
+            <span class="muted-text">Deterministic entity-to-placeholder mapping used when <strong>Consistent Pseudonym</strong> mode is active.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Placeholder</th>
+                  <th>Category</th>
+                  <th>Normalized Key / Sample</th>
+                  <th>Occurrences</th>
+                </tr>
+              </thead>
+              <tbody id="pseudoTableBody">
+                <tr><td colspan="4" class="empty-cell">Switch to Consistent Pseudonym mode to view entity mappings.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Luhn Rejected -->
+        <div id="panel-luhn" class="tab-panel">
+          <div class="table-toolbar">
+            <span class="muted-text">13–19 digit sequences evaluated by the Luhn checksum and intentionally preserved (not redacted as credit cards).</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Line</th>
+                  <th>Numeric Candidate</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="luhnTableBody">
+                <tr><td colspan="4" class="empty-cell">No Luhn-rejected candidates in current text.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: CSV Table View -->
+        <div id="panel-csv" class="tab-panel">
+          <div class="table-toolbar">
+            <span class="muted-text">Structured row-by-row comparison for comma-separated (.csv) datasets.</span>
+          </div>
+          <div id="csvPreviewContainer" class="table-wrap">
+            <p class="empty-cell">Load a .csv file or select the Customer Export (.csv) sample to inspect tabular sanitization.</p>
+          </div>
+        </div>
+
+        <!-- Tab 5: Prompt & Design Log -->
+        <div id="panel-promptlog" class="tab-panel">
+          <div class="prompt-log-card">
+            <h3>Prompt &amp; Engineering Log</h3>
+            <p class="muted-text">Summary of architecture, validation rules, and privacy guarantees (full record stored in <code>PROMPT_LOG.md</code>).</p>
+            <div class="log-timeline">
+              <div class="log-entry">
+                <div class="log-badge">Phase 1</div>
+                <div>
+                  <h4>Zero-Trust Client-Side Architecture</h4>
+                  <p>Implemented all parsing, Luhn validation, file ingestion (<code>FileReader</code>), and file export (<code>Blob</code> URLs) inside pure browser-side ES modules with zero external network calls or telemetry.</p>
+                </div>
+              </div>
+              <div class="log-entry">
+                <div class="log-badge">Phase 2</div>
+                <div>
+                  <h4>Deterministic Multi-Pattern PII Detection &amp; Luhn Guard</h4>
+                  <p>Built priority-ordered detectors for Email, Credit Card (13–19 digits validated with Luhn checksum + boundary guard), Indian Aadhaar (12-digit spaced/hyphenated/continuous), Indian PAN (<code>[A-Z]{5}\d{4}[A-Z]</code>), IPv4 (strict 0–255 octets, ignoring version tags like <code>v2.14.0.1</code>), and Phone numbers (Indian <code>+91</code>/mobile and international formats).</p>
+                </div>
+              </div>
+              <div class="log-entry">
+                <div class="log-badge">Phase 3</div>
+                <div>
+                  <h4>Three Redaction Modes &amp; Consistent Pseudonymization</h4>
+                  <p>Added Full Mask (<code>[REDACTED]</code>), Partial Mask (format-preserving verification masks such as <code>XXXX-XXXX-XXXX-1230</code> and <code>192.168.XXX.XXX</code>), and Consistent Pseudonymization normalizing emails by case, PAN by uppercase, and phone/card/Aadhaar by digits so recurring entities always map to identical tokens (<code>USER_01</code>, <code>PAN_01</code>).</p>
+                </div>
+              </div>
+              <div class="log-entry">
+                <div class="log-badge">Phase 4</div>
+                <div>
+                  <h4>Live Side-by-Side Diff, Audit &amp; Automated Verification</h4>
+                  <p>Built synchronized line-numbered diff panes, entity count cards, Luhn-rejection diagnostics, CSV tabular diff preview, 1-click sanitized download, and a Node.js unit test suite verifying every validator and redaction mode.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/sanitizer.js"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+

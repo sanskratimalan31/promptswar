@@ -1,0 +1,10 @@
+{
+  "name": "pii-shield-client-sanitizer",
+  "version": "1.0.0",
+  "description": "100% client-side browser-based PII detection, Luhn validation, and data sanitization workbench.",
+  "scripts": {
+    "test": "node --test tests/sanitizer.test.js",
+    "serve": "python -m http.server 8080"
+  }
+}
+
