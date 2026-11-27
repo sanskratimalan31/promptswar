@@ -3,35 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PII Shield — Client-Side Data Sanitization Workbench</title>
+  <title>PII Shield — Zero-Trust Client-Side Data Sanitization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Header -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </div>
-        <div>
-          <h1>PII Shield</h1>
-          <p class="subtitle">Zero-Trust Client-Side Data Sanitization Workbench</p>
-        </div>
-        <span class="privacy-badge" title="All regex parsing, Luhn checksums, and redactions run locally in browser memory. Zero external requests.">
-          <span class="pulse-dot"></span>
-          100% Client-Side • No Server Upload
-        </span>
-      </div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
 
-      <div class="topbar-actions">
+  <div class="app-shell">
+    <!-- Top Pill Navigation -->
+    <header class="topbar">
+      <div class="topbar-left">
         <div class="sample-group">
-          <button id="btnLoadSample" class="btn btn-primary" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Load Sample Noisy Text
+          <button id="btnLoadSample" class="btn btn-pill-dark" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Load Sample
           </button>
           <select id="samplePresetSelect" class="select-compact" aria-label="Choose sample dataset">
             <option value="incident_log">Support Log (.txt)</option>
@@ -40,23 +32,135 @@
           </select>
         </div>
 
-        <label class="btn btn-secondary file-upload-btn" for="fileInput">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <label class="btn btn-pill-dark file-upload-btn" for="fileInput">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Upload .txt / .csv
           <input id="fileInput" type="file" accept=".txt,.csv,text/plain,text/csv" hidden />
         </label>
+      </div>
 
-        <button id="btnClear" class="btn btn-ghost" type="button">Clear</button>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h1>PII Shield</h1>
+      </div>
 
-        <button id="btnThemeToggle" class="btn btn-icon" type="button" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
-          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <div class="topbar-actions">
+        <span class="privacy-badge" title="All regex parsing, Luhn checksums, and redactions run locally in browser memory. Zero external requests.">
+          <span class="pulse-dot"></span>
+          100% Client-Side
+        </span>
+
+        <button id="btnClear" class="btn btn-pill-dark" type="button">Clear</button>
+
+        <button id="btnThemeToggle" class="btn btn-icon-pill" type="button" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <svg id="iconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
+
+        <a href="#workbench" class="btn btn-violet-glow">Workbench</a>
       </div>
     </header>
 
+    <!-- Futuristic Hero Section -->
+    <section class="hero-stage" aria-label="Overview">
+      <div class="hero-watermark" aria-hidden="true">ZERO TRUST</div>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <span class="hero-pill">Zero-Trust Sanitization</span>
+          <h2 class="hero-headline">
+            Boost Privacy,<br />
+            <span>Eliminate Leaks.</span>
+          </h2>
+          <p class="hero-sub">
+            Detect, Luhn-validate, and redact sensitive PII directly in browser memory—zero uploads, zero latency.
+          </p>
+        </div>
+
+        <div class="hero-center" aria-hidden="true">
+          <div class="glass-orb-wrap">
+            <div class="orb-halo"></div>
+            <div class="glass-orb">
+              <div class="orb-ribbon orb-ribbon-1"></div>
+              <div class="orb-ribbon orb-ribbon-2"></div>
+              <div class="orb-ribbon orb-ribbon-3"></div>
+              <div class="orb-core"></div>
+              <div class="orb-specular"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="hero-callouts">
+            <div class="callout-item">
+              <span class="callout-line"></span>
+              <div>
+                <strong>Luhn-Validated Cards</strong>
+                <span>Blocks false positives automatically</span>
+              </div>
+            </div>
+            <div class="callout-item">
+              <span class="callout-line"></span>
+              <div>
+                <strong>6+ PII Detectors</strong>
+                <span>Email, Phone, IP, PAN, Aadhaar &amp; Card</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#workbench" class="btn btn-violet-glow btn-lg" onclick="document.getElementById('btnLoadSample').click()">
+              Get Started
+            </a>
+            <a href="#workbench" class="btn-circle-play" title="Jump to Workbench" aria-label="Jump to Workbench">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Metrics & Export Strip -->
+    <section class="stats-bar" aria-label="Detection Summary">
+      <div class="stat-card stat-total">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-name">Total PII Detected</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statUnique">0</span>
+        <span class="stat-name">Unique Entities</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLuhnValid">0</span>
+        <span class="stat-name">Luhn Valid Cards</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLuhnRejected">0</span>
+        <span class="stat-name">Non-Luhn Ignored</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="statLines">0</span>
+        <span class="stat-name">Lines Scanned</span>
+      </div>
+      <div class="export-actions">
+        <button id="btnCopyOutput" class="btn btn-secondary" type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Sanitized
+        </button>
+        <button id="btnDownloadSanitized" class="btn btn-violet-glow" type="button" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download File
+        </button>
+      </div>
+    </section>
+
     <!-- Main Configuration & Mode Bar -->
-    <section class="controls-panel" aria-label="Redaction Controls">
+    <section id="workbench" class="controls-panel" aria-label="Redaction Controls">
       <div class="control-block">
         <div class="control-label">Redaction Mode</div>
         <div class="mode-selector" role="radiogroup" aria-label="Redaction Mode">
@@ -121,42 +225,8 @@
       </div>
     </section>
 
-    <!-- Summary Metrics Bar -->
-    <section class="stats-bar" aria-label="Detection Summary">
-      <div class="stat-card stat-total">
-        <span class="stat-value" id="statTotal">0</span>
-        <span class="stat-name">Total PII Detected</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="statUnique">0</span>
-        <span class="stat-name">Unique Entities</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="statLuhnValid">0</span>
-        <span class="stat-name">Luhn Valid Cards</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="statLuhnRejected">0</span>
-        <span class="stat-name">Non-Luhn Ignored</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="statLines">0</span>
-        <span class="stat-name">Lines Scanned</span>
-      </div>
-      <div class="export-actions">
-        <button id="btnCopyOutput" class="btn btn-secondary" type="button" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          Copy Sanitized
-        </button>
-        <button id="btnDownloadSanitized" class="btn btn-accent" type="button" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Sanitized File
-        </button>
-      </div>
-    </section>
-
     <!-- Raw Text Input & Dropzone -->
-    <section class="input-section" id="dropZone">
+    <section class="input-section glass-panel" id="dropZone">
       <div class="panel-header">
         <div class="panel-title-group">
           <h2>Raw Input Text</h2>
@@ -171,13 +241,13 @@
         <textarea
           id="rawInput"
           spellcheck="false"
-          placeholder="Paste raw text containing emails, phone numbers, IP addresses, PAN, Aadhaar, or credit card numbers — or click 'Load Sample Noisy Text' above..."
+          placeholder="Paste raw text containing emails, phone numbers, IP addresses, PAN, Aadhaar, or credit card numbers — or click 'Load Sample' above..."
         ></textarea>
       </div>
     </section>
 
     <!-- Side-by-Side Diff View -->
-    <section class="diff-section" aria-label="Side-by-Side Diff View">
+    <section class="diff-section glass-panel" aria-label="Side-by-Side Diff View">
       <div class="panel-header">
         <div class="panel-title-group">
           <h2>Live Side-by-Side Diff View</h2>
@@ -205,7 +275,7 @@
             <span id="origCharCount" class="muted-text">0 chars</span>
           </div>
           <div id="diffOriginal" class="diff-body" tabindex="0">
-            <div class="empty-state">No text loaded yet. Click <strong>Load Sample Noisy Text</strong> or paste content above.</div>
+            <div class="empty-state">No text loaded yet. Click <strong>Load Sample</strong> or paste content above.</div>
           </div>
         </div>
 
@@ -222,7 +292,7 @@
     </section>
 
     <!-- Audit, Pseudonym Map, CSV Preview & Prompt Log Tabs -->
-    <section class="inspector-section" aria-label="Audit and Logs">
+    <section class="inspector-section glass-panel" aria-label="Audit and Logs">
       <div class="tabs-bar" role="tablist">
         <button class="tab-btn active" role="tab" data-tab="audit" aria-selected="true">
           Entity Audit Log <span id="tabAuditCount" class="tab-pill">0</span>
@@ -370,4 +440,3 @@
   <script src="js/app.js"></script>
 </body>
 </html>
-
